@@ -13,17 +13,19 @@ export default function Hero() {
             <span className="text-base font-bold uppercase tracking-widest2 text-emerald">Вершина</span>
             <span className="h-px w-8 bg-emerald/40" />
           </div>
-          <h1 className="text-[17vw] font-bold leading-[0.95] tracking-tight text-graphite md:text-[120px]">
+          <div className="text-[17vw] font-bold leading-[0.95] tracking-tight text-graphite md:text-[120px]">
             Чисто<span className="text-emerald">.</span>
-          </h1>
+          </div>
           <span
             className="mt-1 block leading-[0.8] text-emerald text-[13vw] md:text-[66px]"
             style={{ fontFamily: "'Caveat', cursive" }}
           >
             в Балашихе
           </span>
-          <p className="mt-6 max-w-md text-lg leading-relaxed text-ink/70 md:text-xl">
-            Доступный клининг в каждую квартиру и дом Балашихи.
+          <h1 className="mt-6 max-w-md text-lg font-semibold leading-relaxed text-graphite md:text-xl">
+            Уборка квартир и домов в Балашихе
+          </h1>
+          <p className="max-w-md text-lg leading-relaxed text-ink/70 md:text-xl">
             Точная цена за 2 минуты — до приезда, а не после.
           </p>
           <div className="mt-9">

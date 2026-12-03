@@ -1,27 +1,18 @@
-name: Deploy to Yandex Object Storage
-
+name: Deploy GitHub Pages
 on:
   push:
-    branches: ["main"]
+    branches: [main]
   workflow_dispatch:
-
 permissions:
   contents: read
-
+  pages: write
+  id-token: write
 concurrency:
-  group: "yandex-object-storage"
-  cancel-in-progress: true
-
+  group: github-pages
+  cancel-in-progress: false
 jobs:
-  deploy:
-    runs-on: ubuntu-latest
-    env:
-      AWS_ACCESS_KEY_ID: ${{ secrets.YC_STATIC_ACCESS_KEY_ID }}
-      AWS_SECRET_ACCESS_KEY: ${{ secrets.YC_STATIC_SECRET_ACCESS_KEY }}
-      AWS_DEFAULT_REGION: ru-central1
-      AWS_EC2_METADATA_DISABLED: "true"
-      YC_BUCKET: vershina50.ru
-      YC_ENDPOINT: https://storage.yandexcloud.net
+  build:
+    runs-on: ubuntu-24.04-arm
     steps:
       - uses: actions/checkout@v4
       - uses: pnpm/action-setup@v4
@@ -34,28 +25,17 @@ jobs:
       - run: pnpm install --frozen-lockfile
       - run: pnpm run build
       - run: node scripts/check-release.mjs
-      - name: Upload site
-        run: >-
-          aws s3 sync dist/ "s3://${YC_BUCKET}"
-          --endpoint-url "${YC_ENDPOINT}"
-          --delete
-          --only-show-errors
-      - name: Disable browser caching for entry and service files
-        shell: bash
-        run: |
-          while IFS= read -r file; do
-            if [ -f "dist/${file}" ]; then
-              aws s3 cp "dist/${file}" "s3://${YC_BUCKET}/${file}" \
-                --endpoint-url "${YC_ENDPOINT}" \
-                --cache-control "no-cache, no-store, must-revalidate" \
-                --content-type "$(file --brief --mime-type "dist/${file}")" \
-                --only-show-errors
-            fi
-          done <<'FILES'
-          index.html
-          privacy.html
-          total/index.html
-          robots.txt
-          sitemap.xml
-          site.webmanifest
-          FILES
+      - uses: actions/configure-pages@v5
+      - uses: actions/upload-pages-artifact@v3
+        with:
+          path: dist
+  deploy:
+    needs: build
+    runs-on: ubuntu-24.04-arm
+    environment:
+      name: github-pages
+      url: ${{ steps.deployment.outputs.page_url }}
+    steps:
+      - name: Publish
+        id: deployment
+        uses: actions/deploy-pages@v4
