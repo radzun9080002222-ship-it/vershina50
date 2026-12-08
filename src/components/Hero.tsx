@@ -1,11 +1,14 @@
+import { isNewYearTheme } from "../siteTheme";
+import NewYearHero from "./NewYearHero";
 import { Phone } from "lucide-react";
 import { PHONE_HREF } from "../data";
 import Messengers from "./Messengers";
 import MonthlyCleaningBadge from "./MonthlyCleaningBadge";
 
 export default function Hero() {
+  if (isNewYearTheme) return <NewYearHero />;
   return (
-    <section id="top" className="relative overflow-hidden bg-white pt-[72px]">
+    <section id="top" data-site-theme="standard-v1" className="relative overflow-hidden bg-white pt-[72px]">
       <div className="container-x grid items-center gap-10 py-14 md:py-20 lg:grid-cols-[1.1fr_1fr]">
         <div>
           <div className="mb-4 flex items-center gap-3">
